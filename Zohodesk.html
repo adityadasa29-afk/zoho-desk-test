@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Zoho Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sp:cubic-bezier(0.34,1.56,0.64,1);
+  --accent:#0070C0;--al:#e0f0fa;
+  --ink:#1a1a2e;--sub:#6b6b80;--bdr:#e2e2e8;
+}
+html,body{font-family:'Inter',sans-serif;height:100%;overflow:hidden;background:#f0f2f5;color:#222}
+
+/* ══════════════════════════════════════════
+   ZOHO DESK SHELL — pixel-faithful replica
+══════════════════════════════════════════ */
+
+.shell{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ── Top navbar ── */
+.ztop{
+  height:46px;background:#1c2333;
+  display:flex;align-items:stretch;flex-shrink:0;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  position:relative;z-index:30;
+}
+.ztop-tabs{display:flex;align-items:stretch}
+.ztab{
+  display:flex;align-items:center;padding:0 15px;
+  font-size:0.8rem;font-weight:500;color:rgba(255,255,255,0.55);
+  cursor:pointer;border-bottom:2px solid transparent;
+  transition:color .15s,background .15s;white-space:nowrap;
+}
+.ztab:hover{color:rgba(255,255,255,0.85);background:rgba(255,255,255,0.04)}
+.ztab.active{color:#fff;border-bottom-color:#e8623a;font-weight:600}
+.ztab.dots{letter-spacing:3px;color:rgba(255,255,255,0.3);padding:0 10px}
+.zright{margin-left:auto;display:flex;align-items:center;gap:2px;padding:0 10px}
+.zportal{
+  display:flex;align-items:center;gap:5px;
+  font-size:0.77rem;font-weight:500;color:rgba(255,255,255,0.7);
+  padding:4px 10px;border-radius:4px;cursor:pointer;margin-right:6px;
+}
+.zportal svg{opacity:.5}
+.zibtn{
+  width:30px;height:30px;border-radius:5px;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;color:rgba(255,255,255,0.55);
+  transition:background .15s,color .15s;
+}
+.zibtn:hover{background:rgba(255,255,255,0.1);color:#fff}
+.znbadge{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  width:30px;height:30px;cursor:pointer;color:rgba(255,255,255,0.55);
+}
+.znbadge .nb{
+  position:absolute;top:2px;right:1px;
+  background:#e8623a;color:#fff;font-size:0.48rem;font-weight:800;
+  min-width:14px;height:14px;border-radius:999px;padding:0 3px;
+  display:flex;align-items:center;justify-content:center;
+}
+.zavatar{
+  width:29px;height:29px;border-radius:50%;
+  background:linear-gradient(135deg,#e8623a,#f5a200);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.65rem;font-weight:700;color:#fff;cursor:pointer;
+}
+
+/* ── Body (below topnav) ── */
+.zbody{display:flex;flex:1;overflow:hidden}
+
+/* ── Far-left dark rail ── */
+.zrail{
+  width:68px;flex-shrink:0;background:#1c2333;
+  display:flex;flex-direction:column;align-items:center;
+  padding:6px 0 4px;gap:0;
+  border-right:1px solid rgba(255,255,255,0.05);
+}
+.zri{
+  width:60px;display:flex;flex-direction:column;align-items:center;
+  gap:2px;padding:7px 4px;border-radius:7px;cursor:pointer;
+  color:rgba(255,255,255,0.4);font-size:0.52rem;font-weight:600;
+  transition:background .15s,color .15s;line-height:1.2;text-align:center;
+}
+.zri:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.8)}
+.zri.active{color:#fff}
+.zri svg{width:19px;height:19px}
+.zri .dot{width:5px;height:5px;border-radius:50%;background:#e8623a;margin-top:1px}
+.zrsp{flex:1}
+.zri-recent{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;color:rgba(255,255,255,0.35);cursor:pointer;font-size:0.52rem;font-weight:600;text-align:center}
+.zri-recent svg{width:19px;height:19px}
+.zri-recent:hover{color:rgba(255,255,255,0.7)}
+/* Dark toggle btn */
+.zdark-btn{width:42px;height:42px;border-radius:10px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.55);transition:background .2s,color .2s,transform .2s;margin-bottom:4px;flex-shrink:0;}
+.zdark-btn:hover{background:rgba(255,255,255,0.16);color:#fff;transform:scale(1.08)}
+.zdark-btn svg{width:18px;height:18px}
+.zdark-ico-sun{display:none}
+.zdark-btn.dark .zdark-ico-moon{display:none}
+.zdark-btn.dark .zdark-ico-sun{display:block}
+.zdark-btn.dark{background:rgba(255,220,80,.15);color:#fbbf24}
+.zdark-btn.dark:hover{background:rgba(255,220,80,.25);color:#fde68a}
+/* Dark theme */
+body.dark-theme{background:#0f1117}
+body.dark-theme .ztopnav{background:#1a1f2e;border-bottom-color:#2d3348}
+body.dark-theme .zsearch{background:#252b3b;border-color:#3a4058;color:#c9cce0}
+body.dark-theme .zsearch::placeholder{color:#555e7a}
+body.dark-theme .znav-icon{color:#8892a4}
+body.dark-theme .zsb{background:#1a1f2e;border-right:2px solid #3d4460}
+body.dark-theme .zsbi{color:#8892a4}
+body.dark-theme .zsbi:hover{background:#252b3b;color:#c9cce0}
+body.dark-theme .zsbi.active{background:#1e3a5f;color:#60a5fa}
+body.dark-theme .zmain{background:#12161f}
+body.dark-theme .ztbar{background:#1a1f2e;border-bottom-color:#2d3348}
+body.dark-theme .zvtitle{color:#c9cce0}
+body.dark-theme .zfbtn{background:#252b3b;border-color:#3a4058;color:#8892a4}
+body.dark-theme .zfbtn:hover{background:#2e3550}
+body.dark-theme .zvsw{background:#252b3b;border-color:#3a4058;color:#c9cce0}
+body.dark-theme .z3btn{background:#252b3b;border-color:#3a4058;color:#8892a4}
+body.dark-theme .z1btn{color:#555e7a}
+body.dark-theme .ztc{color:#60a5fa}
+body.dark-theme .zstar{color:#555e7a}
+body.dark-theme .ztlist{background:#12161f}
+body.dark-theme .ztr{border-bottom-color:#1e2436}
+body.dark-theme .ztr:hover{background:#1a1f2e}
+body.dark-theme .ztsub{color:#d1d5e8}
+body.dark-theme .zunread .ztsub{color:#ffffff;font-weight:700}
+body.dark-theme .ztmeta{color:#6b7599}
+body.dark-theme .ztmeta .sep{color:#3a4060}
+body.dark-theme .zticon{border-color:#2d3550;background:#181e2e;color:#6b7599}
+body.dark-theme .zticon.green{border-color:rgba(0,166,80,.25);background:rgba(0,166,80,.08)}
+body.dark-theme .zopenbtn{background:#1e2a45;color:#7eb3ff;border-color:#2d3f60}
+body.dark-theme .ztact{color:#4a5280}
+body.dark-theme .ztact:hover{background:#1e2436;color:#c9cce0}
+body.dark-theme .ztop{background:#12161f;border-bottom-color:#1e2436}
+body.dark-theme .ztab{color:rgba(255,255,255,0.35)}
+body.dark-theme .ztab:hover{color:rgba(255,255,255,0.7);background:rgba(255,255,255,0.04)}
+body.dark-theme .ztab.active{color:#ffffff;border-bottom-color:#e8623a}
+body.dark-theme .zvtitle{color:#c9cce0}
+body.dark-theme .zstar{color:#3a4060}
+body.dark-theme .zvsw{background:#1e2436;border-color:#2d3550;color:#c9cce0}
+body.dark-theme .z3btn{background:#1e2436;border-color:#2d3550;color:#6b7599}
+body.dark-theme .z1btn{color:#3a4060}
+body.dark-theme .zbot{background:#1a1f2e;border-top-color:#2d3348}
+body.dark-theme .zbot-item{color:#555e7a}
+body.dark-theme .zbot-item:hover{color:#c9cce0}
+body.dark-theme .zbot-badge{background:#253a5f;color:#60a5fa}
+/* ══ WIDGET DARK THEME ══ */
+body.dark-theme .card{background:#000;border:1.5px solid #3b82f6;box-shadow:0 14px 44px rgba(0,0,0,.45),0 3px 12px rgba(0,0,0,.3),0 0 0 1px rgba(59,130,246,.2)}
+body.dark-theme .chd{background:#000}
+body.dark-theme .chd h1 .h1p{color:#e2e8f0}
+body.dark-theme .closebtn{background:#2d3550;color:#8892a4}
+body.dark-theme .closebtn:hover{background:#3d1f1f;color:#f87171}
+body.dark-theme .powered{color:#3d4560}
+body.dark-theme .cbody{background:#000}
+body.dark-theme .rbox{background:#111;border-color:#3a4260}
+body.dark-theme .rnum{color:#c9cce0}
+body.dark-theme .rlbl{color:#ffffff}
+body.dark-theme .rdot{background:#4a5280}
+body.dark-theme .rlabels{color:#ffffff}
+body.dark-theme .rbtn:hover .rbox{background:#1e3a5f;border-color:#3b82f6}
+body.dark-theme .rbtn:hover .rnum{color:#60a5fa}
+body.dark-theme .rbtn:hover .rdot{background:#60a5fa}
+body.dark-theme .rbtn.sel .rbox{background:#252d42;border-color:#3b82f6;box-shadow:0 0 0 2.5px rgba(59,130,246,.25)}
+body.dark-theme .rbtn.sel .rnum,.dark-theme .rbtn.sel .rlbl{color:#60a5fa}
+body.dark-theme .rbtn.sel .rdot{background:#60a5fa}
+body.dark-theme #sbox{border-color:#2d3550}
+body.dark-theme #sinn{background:#0a0a0a}
+body.dark-theme #sq{color:#c9cce0}
+body.dark-theme #slbl{color:#6b7599}
+body.dark-theme .dvl::before,body.dark-theme .dvl::after{background:#2d3550}
+body.dark-theme .dvl span{color:#c9cce0}
+body.dark-theme .abtn{background:#1a1a1a;border-color:#6b6b6b;color:#ffffff}
+body.dark-theme .abtn:hover{background:#1e3a5f;border-color:#3b82f6;box-shadow:0 3px 12px rgba(59,130,246,.15)}
+body.dark-theme .abtn.act{background:#1e3a5f;border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.2)}
+body.dark-theme .aico{background:#25294a;color:#7eb3ff}
+body.dark-theme .abtn:hover .aico,body.dark-theme .abtn.act .aico{background:rgba(59,130,246,.18);color:#60a5fa}
+body.dark-theme .cpt{color:#60a5fa}
+body.dark-theme .cpx{background:#2d3550;color:#8892a4}
+body.dark-theme .cpx:hover{background:#3d1f1f;color:#f87171}
+body.dark-theme .fta{background:#0d0d0d;border-color:#2d3550;color:#c9cce0}
+body.dark-theme .fta::placeholder{color:#3d4560}
+body.dark-theme .tfoot{background:#0d0d0d;border-color:#2d3550}
+body.dark-theme .twrap:focus-within .fta,body.dark-theme .twrap:focus-within .tfoot{border-color:#3b82f6}
+body.dark-theme .attbtn{color:#6b7599}
+body.dark-theme .attbtn:hover{color:#60a5fa;background:rgba(59,130,246,.1)}
+body.dark-theme .a11p{background:#000;border-color:#3a4260;box-shadow:0 3px 14px rgba(0,0,0,.25)}
+body.dark-theme .a11r:hover{background:#252d42}
+body.dark-theme .a11c{border-color:#3a4260;background:#181e2e}
+body.dark-theme .a11rl{color:#8892a4}
+body.dark-theme .a11r:has(input:checked) .a11rl{color:#c9cce0}
+body.dark-theme .a11dv{background:#2d3550}
+body.dark-theme .cfoot{background:#000;border-top-color:#1a1a1a}
+body.dark-theme .subbtn{background:linear-gradient(135deg,#1d4ed8,#3b82f6);box-shadow:0 4px 14px rgba(59,130,246,.35)}
+body.dark-theme .vpbox{background:#111;color:#e2e8f0;box-shadow:0 14px 40px rgba(0,0,0,.5);border:1.5px solid #6b6b6b}
+body.dark-theme .cscr{background:#000}
+body.dark-theme .cscr::before{background:radial-gradient(ellipse at 50% 0%,rgba(22,163,74,.18),transparent 60%)}
+body.dark-theme .ctit{color:#e2e8f0}
+body.dark-theme .cbod{color:#8892a4}
+body.dark-theme .cquo{background:linear-gradient(135deg,#182a1f,#1a2e22 60%,#1c3325);border-color:#1a3d28}
+body.dark-theme .cqt{color:#4ade80}
+body.dark-theme .cbdg{color:#8892a4}
+
+
+
+/* ── Secondary white sidebar ── */
+.zsb{
+  width:72px;flex-shrink:0;background:#fff;
+  border-right:2px solid #c4c7cc;
+  display:flex;flex-direction:column;padding:6px 0;overflow:hidden;
+}
+.zsbi{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:7px 4px;cursor:pointer;font-size:0.55rem;font-weight:600;
+  color:#5f6368;line-height:1.2;text-align:center;
+  transition:background .12s,color .12s;
+}
+.zsbi:hover{background:#f1f3f4;color:#1a1a2e}
+.zsbi.active{background:#e8f0fe;color:#0070C0}
+.zsbi svg{width:15px;height:15px;opacity:.55}
+.zsbi.active svg{opacity:1}
+.zsbsp{flex:1}
+
+/* ── Main content ── */
+.zmain{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+
+/* Content toolbar */
+.ztbar{
+  height:46px;padding:0 14px;display:flex;align-items:center;gap:8px;
+  border-bottom:1px solid #e8eaed;flex-shrink:0;
+}
+.zstar{color:#9aa0a6;cursor:pointer;flex-shrink:0}
+.zvtitle{
+  display:flex;align-items:center;gap:5px;
+  font-size:0.87rem;font-weight:700;color:#1a1a2e;cursor:pointer;
+}
+.zvtitle svg{width:13px;height:13px;opacity:.4}
+.zfbtn{
+  display:flex;align-items:center;gap:3px;padding:3px 7px;
+  border:1px solid #dadce0;border-radius:4px;font-size:0.72rem;
+  font-weight:500;color:#5f6368;cursor:pointer;background:#fff;
+  transition:background .12s;
+}
+.zfbtn:hover{background:#f1f3f4}
+.zbar-right{margin-left:auto;display:flex;align-items:center;gap:7px}
+.ztc{font-size:0.73rem;font-weight:500;color:#0070C0;cursor:pointer}
+.zvsw{
+  display:flex;align-items:center;gap:4px;padding:3px 9px;
+  border:1px solid #dadce0;border-radius:4px;font-size:0.73rem;
+  font-weight:600;color:#1a1a2e;cursor:pointer;background:#fff;
+}
+.zvsw svg{width:12px;height:12px;opacity:.5}
+.z3btn{
+  width:26px;height:26px;border-radius:4px;display:flex;align-items:center;
+  justify-content:center;color:#5f6368;cursor:pointer;border:1px solid #dadce0;
+}
+.z1btn{
+  width:26px;height:26px;border-radius:4px;display:flex;align-items:center;
+  justify-content:center;color:#9aa0a6;cursor:pointer;
+}
+
+/* Ticket rows */
+.ztlist{flex:1;overflow-y:auto}
+.ztr{
+  display:flex;align-items:center;padding:0 14px;
+  border-bottom:1px solid #f1f3f4;cursor:pointer;min-height:55px;
+  transition:background .1s;position:relative;
+}
+.ztr:hover{background:#f8f9ff}
+.zunread::after{
+  content:'';position:absolute;left:3px;top:50%;transform:translateY(-50%);
+  width:6px;height:6px;border-radius:50%;background:#0070C0;
+}
+.zticon{
+  width:34px;height:34px;border-radius:50%;
+  border:1.5px solid #dadce0;background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-right:11px;margin-left:8px;color:#5f6368;
+}
+.zticon.green{border-color:rgba(0,166,80,.35);background:rgba(0,166,80,.06)}
+.zticon.green svg{color:#00a650}
+.ztbody{flex:1;min-width:0}
+.ztsub{font-size:0.82rem;font-weight:600;color:#1a1a2e;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px}
+.ztmeta{display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;font-size:0.68rem;color:#80868b;line-height:1.4}
+.ztmeta span{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.ztmeta .sep{color:#c8cacd}
+.ztright{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:10px}
+.zopenbtn{
+  display:flex;align-items:center;gap:2px;padding:2px 9px;
+  border:1px solid #dadce0;border-radius:4px;font-size:0.7rem;
+  font-weight:500;color:#1a1a2e;background:#fff;cursor:pointer;white-space:nowrap;
+}
+.zopenbtn svg{width:9px;height:9px;opacity:.4}
+.ztact{
+  width:24px;height:24px;border-radius:4px;display:flex;align-items:center;
+  justify-content:center;color:#9aa0a6;cursor:pointer;
+  transition:background .1s,color .1s;position:relative;
+}
+.ztact:hover{background:#f1f3f4;color:#5f6368}
+.ztact .cbadge{
+  position:absolute;top:-3px;right:-3px;
+  background:#6b7280;color:#fff;font-size:0.42rem;font-weight:800;
+  min-width:11px;height:11px;border-radius:999px;padding:0 2px;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* Bottom bar */
+.zbot{
+  height:50px;background:#fff;border-top:1px solid #e8eaed;
+  display:flex;align-items:stretch;flex-shrink:0;
+}
+.zbotitem{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;font-size:0.58rem;font-weight:600;color:#80868b;cursor:pointer;
+  transition:color .15s;position:relative;
+}
+.zbotitem:hover{color:#0070C0}
+.zbotitem svg{width:17px;height:17px}
+.zbotbadge{
+  position:absolute;top:5px;right:calc(50% - 20px);
+  background:#e8623a;color:#fff;font-size:0.46rem;font-weight:800;
+  min-width:14px;height:14px;border-radius:999px;padding:0 3px;
+  display:flex;align-items:center;justify-content:center;
+}
+.zbotright{
+  display:flex;align-items:center;gap:5px;padding:0 10px;border-left:1px solid #f1f3f4;
+}
+.zbotright svg{width:15px;height:15px;color:#9aa0a6;cursor:pointer}
+.zbotright svg:hover{color:#0070C0}
+
+/* ══════════════════════════════════════════
+   FEEDBACK WIDGET
+══════════════════════════════════════════ */
+.wl{position:fixed;bottom:66px;right:18px;z-index:1000}
+.wlbtn{
+  width:46px;height:46px;border-radius:50%;
+  background:linear-gradient(135deg,#0070C0,#005a9e);
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(0,112,192,.45);
+  transition:transform .25s var(--sp),box-shadow .2s;position:relative;
+}
+.wlbtn:hover{transform:scale(1.08);box-shadow:0 6px 22px rgba(0,112,192,.55)}
+.wlbtn:active{transform:scale(.95)}
+.wlbtn::before{
+  content:'';position:absolute;inset:-3px;border-radius:50%;
+  border:2px solid rgba(0,112,192,.28);animation:pulse 2.5s ease infinite;
+}
+@keyframes pulse{0%{transform:scale(1);opacity:.7}70%{transform:scale(1.28);opacity:0}100%{transform:scale(1.28);opacity:0}}
+.wli{transition:transform .25s var(--sp),opacity .2s}
+.wlx{position:absolute;opacity:0;transition:transform .25s var(--sp),opacity .2s}
+.wlbtn.open .wli{opacity:0;transform:rotate(90deg) scale(.5)}
+.wlbtn.open .wlx{opacity:1}
+.wltt{
+  position:absolute;right:56px;top:50%;transform:translateY(-50%);
+  background:#1c2333;color:#fff;font-size:.66rem;font-weight:600;
+  padding:.28rem .55rem;border-radius:5px;white-space:nowrap;
+  pointer-events:none;opacity:0;transition:opacity .2s;
+}
+.wltt::after{content:'';position:absolute;left:100%;top:50%;transform:translateY(-50%);border:4px solid transparent;border-left-color:#1c2333}
+.wl:hover .wltt:not(.h){opacity:1}
+
+.wmod{
+  position:fixed;bottom:122px;right:18px;z-index:999;
+  width:340px;max-width:calc(100vw - 28px);
+  pointer-events:none;opacity:0;
+  transform:translateY(14px) scale(.95);
+  transform-origin:bottom right;
+  transition:opacity .25s ease,transform .32s var(--sp);
+}
+.wmod.open{pointer-events:all;opacity:1;transform:translateY(0) scale(1)}
+
+/* Card */
+.card{
+  background:#fff;border-radius:1rem;
+  border:1.5px solid #d0d5e8;
+  box-shadow:0 14px 44px rgba(0,0,0,.16),0 3px 12px rgba(0,0,0,.08);
+  overflow:hidden;display:flex;flex-direction:column;
+  max-height:calc(100vh - 148px);position:relative;
+}
+.chd{background:#fff;padding:.82rem 1.2rem .72rem;position:relative;overflow:hidden}
+.chd::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(to right,#e42527,#f5a200,#00a650,#0066cc,#e42527,#f5a200,#00a650,#0066cc);
+  background-size:300% 100%;animation:zflow 3s linear infinite;
+}
+@keyframes zflow{0%{background-position:0%}100%{background-position:100%}}
+.chdtop{display:flex;align-items:flex-start;justify-content:space-between}
+.chd h1{font-size:1.15rem;font-weight:900;line-height:1.2;letter-spacing:-.02em}
+.h1p{color:#111827;font-style:normal}
+.h1a{color:#3b9eff;font-style:italic;font-family:Georgia,'Times New Roman',serif;font-weight:700}
+.closebtn{
+  width:28px;height:28px;border-radius:6px;border:none;
+  background:#f3f4f6;color:#6b7280;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;flex-shrink:0;margin-top:1px;
+  transition:background .15s,color .15s;
+}
+.closebtn:hover{background:#fee2e2;color:#ef4444}
+.powered{display:flex;align-items:center;gap:.2rem;font-size:.5rem;font-weight:500;color:#9ca3af;margin-top:.2rem}
+.pdots{display:flex;gap:1.5px;align-items:flex-end}
+.pdots span{display:block;width:2.5px;border-radius:50%}
+.pdots span:nth-child(1){background:#e42527;height:6px}
+.pdots span:nth-child(2){background:#f5a200;height:4px}
+.pdots span:nth-child(3){background:#00a650;height:6px}
+.pdots span:nth-child(4){background:#0066cc;height:4px}
+
+.cbody{padding:.45rem 1.2rem 0;overflow-y:auto}
+.cfoot{padding:.22rem 1.2rem .75rem;background:#fff;border-top:1px solid var(--bdr);flex-shrink:0}
+
+/* Rating */
+.rlabels{display:flex;justify-content:space-between;font-size:.54rem;font-weight:700;color:var(--sub);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.38rem;padding:0 1px}
+.rrow{display:flex;justify-content:space-between;gap:.32rem}
+.rbtn{flex:1;position:relative;cursor:pointer}
+.rbtn input{position:absolute;opacity:0;width:0;height:0}
+.rbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;width:100%;aspect-ratio:1/1;border-radius:9px;border:1.5px solid #6b7280;background:#f4f5f8;cursor:pointer;transition:all .18s ease}
+.rnum{font-size:1.1rem;font-weight:800;color:#374151;line-height:1}
+.rdot{width:4px;height:4px;border-radius:50%;background:#9ca3af;transition:background .18s}
+.rlbl{font-size:.58rem;font-weight:600;color:#6b7280;line-height:1;text-align:center}
+.rbtn:hover .rbox{border-color:var(--accent);background:var(--al);transform:translateY(-2px)}
+.rbtn:hover .rnum{color:var(--accent)}
+.rbtn:hover .rdot{background:var(--accent)}
+.rbtn.sel .rbox{background:#f4f5f8;border-color:var(--accent);border-width:2px;box-shadow:0 0 0 3px rgba(0,112,192,.14);transform:translateY(-2px)}
+.rbtn.sel .rnum,.rbtn.sel .rlbl{color:var(--accent)}
+.rbtn.sel .rdot{background:var(--accent)}
+
+/* Scenario */
+#sbox{margin-top:.45rem;border-radius:.7rem;border:1.5px solid var(--bdr);overflow:hidden;transition:border-color .3s,box-shadow .3s,opacity .3s,max-height .3s;max-height:0;opacity:0;pointer-events:none}
+#sbox.vis{max-height:100px;opacity:1;pointer-events:auto;margin-bottom:.6rem}
+#sbox.lit{box-shadow:0 3px 12px rgba(0,0,0,.07)}
+#sbar{height:3px;background:var(--bdr);transition:background .3s}
+#sinn{display:flex;align-items:center;gap:.5rem;padding:.44rem .65rem;background:#fafafa}
+#sico{font-size:1.6rem;line-height:1;flex-shrink:0}
+#slbl{font-size:.54rem;font-weight:800;text-transform:uppercase;letter-spacing:.11em;color:var(--sub);margin-bottom:2px}
+#sq{font-size:.76rem;font-weight:700;color:var(--ink);line-height:1.38}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{0%{opacity:0;transform:scale(.55) rotate(-8deg)}65%{opacity:1;transform:scale(1.18) rotate(3deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+.at{animation:fadeUp .32s var(--sp) both}
+.ai{animation:popIn .36s var(--sp) both}
+
+/* Divider */
+.dvl{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 .6rem}
+.dvl::before,.dvl::after{content:'';flex:1;height:1px;background:#aaa}
+.dvl span{font-size:.78rem;font-weight:800;letter-spacing:-.01em;color:#111827;white-space:nowrap}
+
+/* Action grid */
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;animation:gfu .4s cubic-bezier(0.34,1.1,0.64,1) .05s both}
+@keyframes gfu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.abtn{display:flex;align-items:center;gap:.4rem;padding:.52rem .65rem;border-radius:9px;border:1.5px solid #6b7280;background:#fafafa;font-family:'Inter',sans-serif;font-size:.76rem;font-weight:700;color:#1a1a2e;cursor:pointer;text-align:left;transition:all .18s ease}
+.abtn:hover{border-color:var(--accent);background:#f0f7ff;box-shadow:0 3px 10px rgba(0,112,192,.1);transform:translateY(-1px)}
+.abtn.act{border-color:var(--accent);background:#e8f2fc;box-shadow:0 0 0 2px rgba(0,112,192,.1)}
+.aico{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;flex-shrink:0;background:#ededf4;color:#4b5563;transition:background .2s,color .2s}
+.abtn:hover .aico,.abtn.act .aico{background:rgba(0,112,192,.12);color:var(--accent)}
+
+/* Comment panel */
+.cpanel{overflow:hidden;max-height:0;opacity:0;margin-top:0;transition:max-height .35s cubic-bezier(0.16,1,0.3,1),opacity .25s,margin-top .25s}
+.cpanel.open{max-height:340px;opacity:1;margin-top:.35rem}
+.cph{display:flex;align-items:center;justify-content:space-between;margin-bottom:.32rem}
+.cpt{font-size:.6rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.07em}
+.cpx{display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;border:none;background:#f0f0f6;color:#6b7280;cursor:pointer;transition:background .15s,color .15s}
+.cpx:hover{background:#fee2e2;color:#ef4444}
+
+/* Textarea */
+.twrap{display:flex;flex-direction:column}
+.fta{width:100%;resize:none;outline:none;font-family:'Inter',sans-serif;font-size:.78rem;font-weight:400;color:var(--ink);line-height:1.5;padding:.45rem .62rem;border:1.5px solid var(--bdr);border-radius:7px 7px 0 0;border-bottom:none;background:#fff;transition:border-color .2s}
+.fta::placeholder{color:#9999b0}
+.tfoot{display:flex;align-items:center;flex-wrap:wrap;gap:.24rem;padding:.18rem .42rem;border:1.5px solid var(--bdr);border-top:1px solid var(--bdr);border-radius:0 0 7px 7px;background:#fafafa;transition:border-color .2s}
+.twrap:focus-within .fta,.twrap:focus-within .tfoot{border-color:var(--accent)}
+.attbtn{display:inline-flex;align-items:center;gap:.2rem;font-family:'Inter',sans-serif;font-size:.58rem;font-weight:600;color:var(--sub);background:transparent;border:none;cursor:pointer;padding:.12rem .24rem;border-radius:3px;transition:color .15s,background .15s}
+.attbtn:hover{color:var(--accent);background:var(--al)}
+.ftag{display:inline-flex;align-items:center;gap:.2rem;background:var(--al);border:1px solid var(--accent);border-radius:3px;padding:.12rem .32rem;font-size:.58rem;font-weight:600;color:var(--accent)}
+.ftag span{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftrm{display:flex;align-items:center;justify-content:center;width:11px;height:11px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:.44rem;font-weight:900;padding:0;flex-shrink:0}
+.ftrm:hover{background:#005a9e}
+
+/* A11y panel */
+.a11p{background:#fff;border:1.5px solid #6b7280;border-radius:9px;padding:.65rem .75rem;box-shadow:0 3px 14px rgba(0,0,0,.06)}
+.a11fs{border:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:.05rem}
+.a11r{display:flex;align-items:center;gap:.36rem;padding:.26rem .32rem;border-radius:6px;cursor:pointer;border:none;background:transparent;transition:background 150ms;user-select:none}
+.a11r:hover{background:#f4f6fb}
+.a11r input[type=checkbox]{position:absolute;opacity:0;width:0;height:0}
+.a11c{width:13px;height:13px;border-radius:50%;flex-shrink:0;border:1.5px solid #9ca3af;background:#fff;display:flex;align-items:center;justify-content:center;transition:border-color 150ms,background 150ms,box-shadow 150ms}
+.a11c::after{content:'';width:5px;height:5px;border-radius:50%;background:#fff;transform:scale(0);transition:transform 150ms cubic-bezier(0.34,1.5,0.64,1)}
+.a11r input:checked~.a11c{border-color:var(--accent);background:var(--accent);box-shadow:0 0 0 2px rgba(0,112,192,.15)}
+.a11r input:checked~.a11c::after{transform:scale(1)}
+.a11rl{font-size:.73rem;font-weight:500;color:#4b5563;transition:color 150ms}
+.a11r:has(input:checked) .a11rl{color:#111827;font-weight:600}
+.a11dv{height:1px;background:#e5e7eb;margin:.48rem 0}
+.a11p .fta{border-radius:6px 6px 0 0}
+
+/* Submit */
+.subbtn{width:100%;padding:.62rem;border-radius:9px;border:none;background:linear-gradient(135deg,#0070C0,#2196f3);color:#fff;font-family:'Inter',sans-serif;font-size:.86rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,112,192,.28);transition:transform .2s,box-shadow .2s,opacity .2s}
+.subbtn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 7px 20px rgba(0,112,192,.38)}
+.subbtn:active{transform:translateY(0)}
+.subbtn:disabled{cursor:not-allowed;opacity:.65}
+
+/* Validation popup */
+.vpop{position:absolute;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(10,10,15,.35);backdrop-filter:blur(3px);animation:vpin .2s ease both;border-radius:inherit}
+@keyframes vpin{from{opacity:0}to{opacity:1}}
+.vpbox{background:#fff;border-radius:9px;padding:.8rem 1.1rem;display:flex;align-items:center;gap:.62rem;box-shadow:0 14px 40px rgba(0,0,0,.16);font-family:'Inter',sans-serif;font-size:.74rem;font-weight:600;color:#1a1a2e;white-space:nowrap;animation:vppop .3s cubic-bezier(0.34,1.56,0.64,1) both;border-left:3px solid #ef4444}
+@keyframes vppop{from{opacity:0;transform:scale(.85) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+/* Confirm */
+.cscr{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.4rem 1.2rem 1.7rem;background:#fff;min-height:250px;position:relative;overflow:hidden}
+.cscr::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(220,252,231,.5),transparent 60%);pointer-events:none}
+.ci{position:relative;width:150px;height:84px;margin-bottom:1rem;flex-shrink:0}
+.ciglow{position:absolute;top:50%;left:50%;transform:translate(-50%,-44%);width:160px;height:50px;background:radial-gradient(ellipse at center,rgba(134,239,172,.55) 0%,rgba(74,222,128,.2) 40%,transparent 70%);filter:blur(9px);border-radius:50%}
+.ciico{position:absolute;top:50%;left:50%;transform:translate(-50%,-52%);width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,#4ade80,#22c55e 45%,#16a34a);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 7px rgba(74,222,128,.15),0 0 0 16px rgba(74,222,128,.07),0 8px 24px rgba(34,197,94,.4);z-index:3;animation:cipo .65s cubic-bezier(0.34,1.56,0.64,1) .15s both}
+@keyframes cipo{from{opacity:0;transform:translate(-50%,-52%) scale(.3)}to{opacity:1;transform:translate(-50%,-52%) scale(1)}}
+.citk{stroke-dasharray:42;stroke-dashoffset:42;animation:cidr .38s cubic-bezier(0.4,0,.2,1) .75s forwards}
+@keyframes cidr{to{stroke-dashoffset:0}}
+.csp{position:absolute;z-index:4;opacity:0;font-style:normal;line-height:1;animation:cspa .7s ease forwards}
+@keyframes cspa{0%{opacity:0;transform:translate(0,0) scale(0)}45%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(1)}}
+.cspg::before{content:'✦';color:#22c55e;font-size:var(--fs)}
+.cspy::before{content:'✦';color:#f59e0b;font-size:var(--fs)}
+.csp:nth-child(1){top:11px;left:34px;--tx:-15px;--ty:-11px;--fs:11px;animation-delay:.82s}
+.csp:nth-child(2){top:6px;left:62px;--tx:-4px;--ty:-18px;--fs:7px;animation-delay:.95s}
+.csp:nth-child(3){top:12px;right:44px;--tx:11px;--ty:-14px;--fs:9px;animation-delay:1.0s}
+.csp:nth-child(4){top:38px;left:16px;--tx:-18px;--ty:4px;--fs:7px;animation-delay:1.05s}
+.csp:nth-child(5){top:35px;right:18px;--tx:15px;--ty:5px;--fs:6px;animation-delay:.88s}
+.csp:nth-child(6){bottom:16px;left:32px;--tx:-11px;--ty:12px;--fs:6px;animation-delay:1.1s}
+.csp:nth-child(7){bottom:14px;right:30px;--tx:10px;--ty:10px;--fs:8px;animation-delay:.92s}
+.csp:nth-child(8){top:52px;left:6px;--tx:-12px;--ty:2px;--fs:5px;animation-delay:1.15s}
+.ctit{font-size:1.15rem;font-weight:400;color:#111827;letter-spacing:-.015em;line-height:1.25;margin-bottom:.45rem;animation:cfu .5s cubic-bezier(0.34,1.2,0.64,1) .42s both}
+.ctit b{font-weight:800}
+.cbod{font-size:.76rem;line-height:1.6;color:#6b7280;max-width:230px;margin-bottom:.9rem;animation:cfu .5s cubic-bezier(0.34,1.2,0.64,1) .57s both}
+@keyframes cfu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.cquo{width:100%;max-width:260px;background:linear-gradient(135deg,#f8fffe,#f0fdf4 60%,#e8fef0);border:1px solid #d1fae5;border-radius:9px;padding:.55rem .7rem;margin-bottom:.85rem;animation:cfu .5s cubic-bezier(0.34,1.2,0.64,1) .72s both}
+.cqrow{display:flex;align-items:center;justify-content:center;gap:.32rem}
+.cqo,.cqc{font-size:1.4rem;line-height:.8;color:#86efac;font-family:Georgia,serif;flex-shrink:0}
+.cqo{align-self:flex-start;margin-top:1px}
+.cqc{align-self:flex-end}
+.cqt{font-size:.76rem;font-weight:700;color:#15803d;line-height:1.4;white-space:nowrap}
+.cqul{display:block;height:1.5px;width:68%;margin:.3rem auto 0;background:linear-gradient(to right,transparent,#22c55e,transparent);border-radius:999px}
+.cbdg{display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;color:#374151;animation:cfu .5s cubic-bezier(0.34,1.2,0.64,1) .87s both}
+.cbdg b{font-weight:700}
+.cbtk{color:#22c55e;font-size:.78rem;font-weight:800}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ── Top nav ── -->
+<div class="ztop">
+  <div class="ztop-tabs">
+    <div class="ztab active">Requests</div>
+    <div class="ztab">Analytics</div>
+    <div class="ztab">Activities</div>
+    <div class="ztab">IM</div>
+    <div class="ztab">Knowledge Base</div>
+    <div class="ztab">Customers</div>
+    <div class="ztab dots">···</div>
+  </div>
+  <div class="zright">
+    <div class="zportal">Zoho Mail and Workplace <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
+    <div class="zibtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+    <div class="zibtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+    <div class="zibtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/></svg></div>
+    <div class="zibtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+    <div class="znbadge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="nb">71</span></div>
+    <div class="zibtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg></div>
+    <div class="zavatar">AK</div>
+  </div>
+</div>
+
+<!-- ── Body ── -->
+<div class="zbody">
+
+  <!-- Far-left rail -->
+  <div class="zrail">
+    <div class="zri">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Home
+    </div>
+    <div class="zri active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/></svg>
+      Desk
+      <div class="dot"></div>
+    </div>
+    <div class="zri">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      SalesIQ
+    </div>
+    <div class="zri">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Projects
+    </div>
+    <div class="zri">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Analytics
+    </div>
+    <div class="zri">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      Tags
+    </div>
+    <div class="zri">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      ···
+    </div>
+    <div class="zrsp"></div>
+    <button class="zdark-btn" id="zdark-btn" title="Toggle dark theme">
+      <svg class="zdark-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="zdark-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+    <div class="zri-recent">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Recent Items
+    </div>
+    <div class="zri-recent">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Favorites
+    </div>
+  </div>
+
+  <!-- Secondary sidebar -->
+  <div class="zsb">
+    <div class="zsbi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      HQ
+    </div>
+    <div class="zsbi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Team Feeds
+    </div>
+    <div class="zsbi active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Views
+    </div>
+    <div class="zsbi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Agent Queue
+    </div>
+    <div class="zsbi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Survey
+    </div>
+    <div class="zsbi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+      Team Queue
+    </div>
+    <div class="zsbi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Analytics
+    </div>
+    <div class="zsbi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      Tags
+    </div>
+    <div class="zsbsp"></div>
+    <div class="zsbi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Scheduled Replies
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="zmain">
+
+    <!-- Toolbar -->
+    <div class="ztbar">
+      <svg class="zstar" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <div class="zvtitle">Unassigned Open Requests <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
+      <div class="zfbtn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></div>
+      <div class="zfbtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
+      <div class="zbar-right">
+        <span class="ztc">Total Count</span>
+        <div class="zvsw">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Classic View
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="z3btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></div>
+        <div class="z1btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
+      </div>
+    </div>
+
+    <!-- Tickets -->
+    <div class="ztlist">
+
+      <div class="ztr zunread">
+        <div class="zticon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+        <div class="ztbody">
+          <div class="ztsub">Re:[## 155184695 ##] Request for remove mobile number from email id</div>
+          <div class="ztmeta"><span>#155777628</span><span class="sep">·</span><span>Zoho Accounts Support</span><span class="sep">·</span><span>Zoho Corporation</span><span class="sep">·</span><span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>01:55 PM</span><span class="sep">·</span><span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>04 Mar 01:55 PM</span></div>
+        </div>
+        <div class="ztright"><div class="zopenbtn">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div></div>
+      </div>
+
+      <div class="ztr">
+        <div class="zticon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+        <div class="ztbody">
+          <div class="ztsub">Request to publish the TXT records for the domain</div>
+          <div class="ztmeta"><span>#155777413</span><span class="sep">·</span><span>noreply</span><span class="sep">·</span><span>ZAOP - Public domains</span><span class="sep">·</span><span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>01:52 PM</span></div>
+        </div>
+        <div class="ztright"><div class="zopenbtn">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div></div>
+      </div>
+
+      <div class="ztr zunread">
+        <div class="zticon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+        <div class="ztbody">
+          <div class="ztsub">Subscription cancel</div>
+          <div class="ztmeta"><span>#155750522</span><span class="sep">·</span><span>Md Arif Billah</span><span class="sep">·</span><span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>01:51 PM</span><span class="sep">·</span><span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Tomorrow 01:53 PM</span></div>
+        </div>
+        <div class="ztright"><div class="zopenbtn">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="cbadge">2</span></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div></div>
+      </div>
+
+      <div class="ztr">
+        <div class="zticon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+        <div class="ztbody">
+          <div class="ztsub">Request for Integration of Zoho Mail with Microsoft Outlook</div>
+          <div class="ztmeta"><span>#155777330</span><span class="sep">·</span><span>ROHAN</span><span class="sep">·</span><span>radiancemachinery.com</span><span class="sep">·</span><span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>01:50 PM</span><span class="sep">·</span><span>04 Mar 01:50 PM</span></div>
+        </div>
+        <div class="ztright"><div class="zopenbtn">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div></div>
+      </div>
+
+      <div class="ztr">
+        <div class="zticon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+        <div class="ztbody">
+          <div class="ztsub">Mail - Contact Us | Account setup</div>
+          <div class="ztmeta"><span>#155777223</span><span class="sep">·</span><span>adesa</span><span class="sep">·</span><span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>01:49 PM</span><span class="sep">·</span><span>04 Mar 01:49 PM</span></div>
+        </div>
+        <div class="ztright"><div class="zopenbtn">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div></div>
+      </div>
+
+      <div class="ztr">
+        <div class="zticon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+        <div class="ztbody">
+          <div class="ztsub">New request from Workplace Contact form - Integrations in Zoho Mail</div>
+          <div class="ztmeta"><span>#155777208</span><span class="sep">·</span><span>ROHAN</span><span class="sep">·</span><span>radiancemachinery.com</span><span class="sep">·</span><span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>01:48 PM</span><span class="sep">·</span><span>04 Mar 01:48 PM</span></div>
+        </div>
+        <div class="ztright"><div class="zopenbtn">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div></div>
+      </div>
+
+      <div class="ztr">
+        <div class="zticon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+        <div class="ztbody">
+          <div class="ztsub">Re:[## 155769667 ##] Requested for Add additional one user</div>
+          <div class="ztmeta"><span>#155776976</span><span class="sep">·</span><span>Zoho Payments</span><span class="sep">·</span><span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>01:45 PM</span><span class="sep">·</span><span>04 Mar 01:45 PM</span></div>
+        </div>
+        <div class="ztright"><div class="zopenbtn">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div></div>
+      </div>
+
+      <div class="ztr">
+        <div class="zticon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+        <div class="ztbody">
+          <div class="ztsub">recover all emails which had deleted from the trash and inbox</div>
+          <div class="ztmeta"><span>#155776735</span><span class="sep">·</span><span>Sales</span><span class="sep">·</span><span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>01:42 PM</span><span class="sep">·</span><span>04 Mar 01:42 PM</span></div>
+        </div>
+        <div class="ztright"><div class="zopenbtn">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div></div>
+      </div>
+
+      <div class="ztr">
+        <div class="zticon green"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+        <div class="ztbody">
+          <div class="ztsub">Zoho Workplace - Support</div>
+          <div class="ztmeta"><span>#155776703</span><span class="sep">·</span><span>Chaitanya R</span><span class="sep">·</span><span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>01:41 PM</span><span class="sep">·</span><span>04 Mar 01:41 PM</span></div>
+        </div>
+        <div class="ztright"><div class="zopenbtn">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div></div>
+      </div>
+
+      <div class="ztr">
+        <div class="zticon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+        <div class="ztbody">
+          <div class="ztsub">Re: Fwd: Vendor ZOHO Civil Mail ID requirement - Reg.</div>
+          <div class="ztmeta"><span>#155776593</span><span class="sep">·</span><span>Chandran</span><span class="sep">·</span><span><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="a8decdc4c9d1dddcc0c9c586cbe8d2c7c0c7cbc7dad886cbc7c5">[email&#160;protected]</a></span><span class="sep">·</span><span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>01:39 PM</span><span class="sep">·</span><span>04 Mar 01:39 PM</span></div>
+        </div>
+        <div class="ztright"><div class="zopenbtn">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div></div>
+      </div>
+
+      <div class="ztr">
+        <div class="zticon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+        <div class="ztbody">
+          <div class="ztsub">Re:[## 155730657 ##] Refund</div>
+          <div class="ztmeta"><span>#155776584</span><span class="sep">·</span><span>cancellation</span><span class="sep">·</span><span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>01:39 PM</span><span class="sep">·</span><span>04 Mar 01:39 PM</span></div>
+        </div>
+        <div class="ztright"><div class="zopenbtn">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="ztact"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div></div>
+      </div>
+
+    </div><!-- /ztlist -->
+
+    <!-- Bottom bar -->
+    <div class="zbot">
+      <div class="zbotitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        My Pins
+      </div>
+      <div class="zbotitem" style="position:relative">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Chats
+        <span class="zbotbadge">28</span>
+      </div>
+      <div class="zbotitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.14 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.05 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        Channels
+      </div>
+      <div class="zbotitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+        Threads
+      </div>
+      <div class="zbotitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        People
+      </div>
+      <div class="zbotright">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </div>
+    </div>
+
+  </div><!-- /zmain -->
+</div><!-- /zbody -->
+</div><!-- /shell -->
+
+<!-- ══ WIDGET LAUNCHER ══ -->
+<div class="wl">
+  <div class="wltt" id="wltt">Share Feedback</div>
+  <button class="wlbtn" id="wlbtn" aria-label="Open feedback widget">
+    <span class="wli">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="13" y2="14"/></svg>
+    </span>
+    <span class="wlx">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </span>
+  </button>
+</div>
+
+<!-- ══ WIDGET MODAL ══ -->
+<div class="wmod" id="wmod" role="dialog" aria-label="Feedback">
+  <div class="card" id="fcard">
+
+    <div class="chd">
+      <div class="chdtop">
+        <h1><span class="h1p">How was your</span><br><span class="h1a">experience today?</span></h1>
+        <button class="closebtn" id="closebtn" aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="powered"><div class="pdots"><span></span><span></span><span></span><span></span></div>Powered by Zoho Desk</div>
+    </div>
+
+    <div class="cbody">
+
+      <!-- Rating -->
+      <div class="rlabels"><span>Very Poor</span><span>Excellent</span></div>
+      <div class="rrow">
+        <label class="rbtn" data-v="1"><input type="radio" name="r" value="1"><span class="rbox"><span class="rnum">1</span><span class="rdot"></span><span class="rlbl">Poor</span></span></label>
+        <label class="rbtn" data-v="2"><input type="radio" name="r" value="2"><span class="rbox"><span class="rnum">2</span><span class="rdot"></span><span class="rlbl">Fair</span></span></label>
+        <label class="rbtn" data-v="3"><input type="radio" name="r" value="3"><span class="rbox"><span class="rnum">3</span><span class="rdot"></span><span class="rlbl">Okay</span></span></label>
+        <label class="rbtn" data-v="4"><input type="radio" name="r" value="4"><span class="rbox"><span class="rnum">4</span><span class="rdot"></span><span class="rlbl">Good</span></span></label>
+        <label class="rbtn" data-v="5"><input type="radio" name="r" value="5"><span class="rbox"><span class="rnum">5</span><span class="rdot"></span><span class="rlbl">Great</span></span></label>
+      </div>
+
+      <!-- Scenario -->
+      <div id="sbox">
+        <div id="sbar"></div>
+        <div id="sinn">
+          <div id="sico">😶</div>
+          <div><div id="slbl">Waiting for your rating</div><div id="sq">Select a rating above to reveal your scenario question.</div></div>
+        </div>
+      </div>
+
+      <div class="dvl"><span>Need Something Else?</span></div>
+
+      <!-- Action grid -->
+      <div class="agrid">
+        <button class="abtn" data-a="report"><span class="aico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r=".5" fill="currentColor"/></svg></span>Report Issue</button>
+        <button class="abtn" data-a="feature"><span class="aico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>Suggest Feature</button>
+        <button class="abtn" data-a="accessibility"><span class="aico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="4" r="1.5"/><path d="M6 8h12M9 21V12l3-3 3 3v9"/><path d="M9 12H6.5M15 12h2.5"/></svg></span>Accessibility</button>
+        <button class="abtn" data-a="contact"><span class="aico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>Contact Us</button>
+      </div>
+
+      <!-- Generic comment panel -->
+      <div id="cpnl" class="cpanel">
+        <div class="cph"><span id="cptitle" class="cpt"></span><button class="cpx" id="cpx"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="twrap"><textarea id="cpta" rows="3" class="fta" placeholder="Tell us more…"></textarea><div class="tfoot"><button class="attbtn" onclick="document.getElementById('af').click()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66L9.41 17.41a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Attach files</button><input type="file" id="af" style="display:none" accept="image/*,.pdf" multiple></div></div>
+      </div>
+
+      <!-- A11y header -->
+      <div id="a11hdr" class="cph" style="display:none;padding:0 .08rem;margin-bottom:.28rem"><span class="cpt">Accessibility</span><button class="cpx" id="a11x"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+
+      <!-- A11y panel -->
+      <div id="a11pnl" class="cpanel a11p">
+        <fieldset class="a11fs">
+          <label class="a11r"><input type="checkbox" name="a11" value="text"><span class="a11c"></span><span class="a11rl">Text hard to read</span></label>
+          <label class="a11r"><input type="checkbox" name="a11" value="contrast"><span class="a11c"></span><span class="a11rl">Color contrast issue</span></label>
+          <label class="a11r"><input type="checkbox" name="a11" value="keyboard"><span class="a11c"></span><span class="a11rl">Keyboard navigation</span></label>
+          <label class="a11r"><input type="checkbox" name="a11" value="other"><span class="a11c"></span><span class="a11rl">Other</span></label>
+        </fieldset>
+        <div class="a11dv"></div>
+        <div class="twrap"><textarea id="a11ta" rows="3" class="fta" placeholder="Tell us more (optional)"></textarea><div class="tfoot"><button class="attbtn" onclick="document.getElementById('a11f').click()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66L9.41 17.41a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Attach files</button><input type="file" id="a11f" style="display:none" accept="image/*,.pdf" multiple></div></div>
+      </div>
+
+    </div><!-- /cbody -->
+
+    <div class="cfoot">
+      <button class="subbtn" id="subbtn">Send Feedback →</button>
+    </div>
+
+    <!-- Validation popup -->
+    <div id="vpop" class="vpop" style="display:none">
+      <div class="vpbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span id="vpmsg"></span></div>
+    </div>
+
+  </div><!-- /card -->
+</div><!-- /wmod -->
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+(function() {
+  // ── Toggle widget open/close ──
+  var wlbtn  = document.getElementById('wlbtn');
+  var wmod   = document.getElementById('wmod');
+  var closebtn = document.getElementById('closebtn');
+  var wltt   = document.getElementById('wltt');
+  var isOpen = false;
+
+  function openW() {
+    isOpen = true;
+    if (typeof closeAll === 'function') closeAll();
+    wmod.classList.add('open');
+    wlbtn.classList.add('open');
+    wltt.classList.add('h');
+  }
+  function closeW() {
+    isOpen = false;
+    if (typeof closeAll === 'function') closeAll();
+    wmod.classList.remove('open');
+    wlbtn.classList.remove('open');
+    wltt.classList.remove('h');
+  }
+  wlbtn.addEventListener('click', function() { isOpen ? closeW() : openW(); });
+  closebtn.addEventListener('click', closeW);
+
+  // ── Rating ──
+  var scenarios = {
+    0: { lbl: "Waiting for your rating",  ico: "😶", q: "Select a rating above to reveal your scenario question." },
+    1: { lbl: "Very Poor Experience",     ico: "😡", q: "We're sorry to hear that. What went wrong during your experience?" },
+    2: { lbl: "Poor Experience",          ico: "😟", q: "Were you able to complete your task successfully?" },
+    3: { lbl: "Average Experience",       ico: "😐", q: "Did the process feel longer or more complicated than expected?" },
+    4: { lbl: "Good Experience",          ico: "😊", q: "What could we refine to make this experience even better?" },
+    5: { lbl: "Exceptional Experience",   ico: "🤩", q: "What made your experience exceptional today?" }
+  };
+  var colors = { 0:"#c4c4d4", 1:"#ef4444", 2:"#f97316", 3:"#eab308", 4:"#22c55e", 5:"#0070C0" };
+
+  var sbox = document.getElementById('sbox');
+  var sbar = document.getElementById('sbar');
+  var sico = document.getElementById('sico');
+  var slbl = document.getElementById('slbl');
+  var sq   = document.getElementById('sq');
+  var rated   = false;
+  var ratingVal = 0;
+
+  function setRating(v) {
+    var color = colors[v];
+    var s = scenarios[v];
+    sbox.style.borderColor = v ? color : '#e2e2e8';
+    sbar.style.background  = color;
+    if (v) sbox.classList.add('lit');
+    slbl.style.color = color;
+    [sico, slbl, sq].forEach(function(e) {
+      e.classList.remove('ai', 'at');
+      e.style.opacity = '0';
+    });
+    setTimeout(function() {
+      sico.textContent = s.ico;
+      slbl.textContent = s.lbl;
+      sq.textContent   = s.q;
+      [sico, slbl, sq].forEach(function(e) {
+        e.style.opacity = '';
+        void e.offsetWidth;
+      });
+      sico.classList.add('ai');
+      slbl.classList.add('at');
+      sq.classList.add('at');
+    }, 180);
+  }
+
+  document.querySelectorAll('.rbtn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.rbtn').forEach(function(b) { b.classList.remove('sel'); });
+      btn.classList.add('sel');
+      ratingVal = parseInt(btn.dataset.v);
+      rated = true;
+      sbox.classList.add('vis');
+      setRating(ratingVal);
+    });
+  });
+
+  // ── Action panels ──
+  var cpnl    = document.getElementById('cpnl');
+  var a11pnl  = document.getElementById('a11pnl');
+  var a11hdr  = document.getElementById('a11hdr');
+  var cptitle = document.getElementById('cptitle');
+  var cpta    = document.getElementById('cpta');
+  var titles  = { report: 'Report an Issue', feature: 'Suggest a Feature', contact: 'Contact Us' };
+  var placeholders = {
+    report:  'Describe the issue you encountered…',
+    feature: 'What feature would you like to see?',
+    contact: 'How can we help you?'
+  };
+  var activeA = null;
+
+  function closeAll() {
+    cpnl.classList.remove('open');
+    a11pnl.classList.remove('open');
+    a11hdr.style.display = 'none';
+    document.querySelectorAll('.abtn').forEach(function(b) { b.classList.remove('act'); });
+    activeA = null;
+  }
+  document.getElementById('cpx').addEventListener('click', closeAll);
+  document.getElementById('a11x').addEventListener('click', closeAll);
+
+  document.querySelectorAll('.abtn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var a = btn.dataset.a;
+      if (activeA === a) { closeAll(); return; }
+      closeAll();
+      btn.classList.add('act');
+      activeA = a;
+      if (a === 'accessibility') {
+        a11pnl.classList.add('open');
+        a11hdr.style.display = 'flex';
+        document.querySelectorAll('input[name="a11"]').forEach(function(r) { r.checked = false; });
+        document.getElementById('a11ta').value = '';
+        a11files = [];
+      } else {
+        cptitle.textContent   = titles[a];
+        cpta.placeholder      = placeholders[a];
+        cpta.value            = '';
+        cpnl.classList.add('open');
+        afiles = [];
+      }
+    });
+  });
+
+  // ── Scroll to attach when a11y option checked ──
+  document.querySelectorAll('input[name="a11"]').forEach(function(chk) {
+    chk.addEventListener('change', function() {
+      if (!this.checked) return;
+      var cbody = document.querySelector('.cbody');
+      var tfoot = document.querySelector('#a11pnl .tfoot');
+      if (!cbody || !tfoot) return;
+      setTimeout(function() {
+        var tfootBottom = tfoot.getBoundingClientRect().bottom;
+        var cbodyBottom = cbody.getBoundingClientRect().bottom;
+        if (tfootBottom > cbodyBottom) {
+          cbody.scrollTop += (tfootBottom - cbodyBottom) + 8;
+        }
+      }, 50);
+    });
+  });
+
+  // ── File uploads ──
+  var afiles   = [];
+  var a11files = [];
+
+  document.getElementById('af').addEventListener('change', function() {
+    var ft = document.querySelector('#cpnl .tfoot');
+    Array.from(this.files).forEach(function(f) {
+      if (afiles.find(function(x) { return x.name === f.name; })) return;
+      afiles.push(f);
+      var tag = document.createElement('div');
+      tag.className = 'ftag';
+      var ic = f.type.startsWith('image/') ? '🖼️' : '📎';
+      tag.innerHTML = '<span title="' + f.name + '">' + ic + ' ' + f.name + '</span><button class="ftrm">✕</button>';
+      tag.querySelector('.ftrm').onclick = function() {
+        afiles = afiles.filter(function(x) { return x.name !== f.name; });
+        tag.remove();
+      };
+      ft.appendChild(tag);
+    });
+    this.value = '';
+  });
+
+  document.getElementById('a11f').addEventListener('change', function() {
+    var ft = document.querySelector('#a11pnl .tfoot');
+    Array.from(this.files).forEach(function(f) {
+      if (a11files.find(function(x) { return x.name === f.name; })) return;
+      a11files.push(f);
+      var tag = document.createElement('div');
+      tag.className = 'ftag';
+      var ic = f.type.startsWith('image/') ? '🖼️' : '📎';
+      tag.innerHTML = '<span title="' + f.name + '">' + ic + ' ' + f.name + '</span><button class="ftrm">✕</button>';
+      tag.querySelector('.ftrm').onclick = function() {
+        a11files = a11files.filter(function(x) { return x.name !== f.name; });
+        tag.remove();
+      };
+      ft.appendChild(tag);
+    });
+    this.value = '';
+  });
+
+  // ── Submit ──
+  document.getElementById('subbtn').addEventListener('click', function() {
+    var vp = document.getElementById('vpop');
+    var vm = document.getElementById('vpmsg');
+    vp.onclick = function(e) { if (e.target === vp) vp.style.display = 'none'; };
+
+    function showErr(msg) {
+      vm.textContent = msg;
+      vp.style.display = 'flex';
+      var box = vp.querySelector('.vpbox');
+      box.style.animation = 'none';
+      void box.offsetHeight;
+      box.style.animation = 'vppop .3s cubic-bezier(0.34,1.56,0.64,1) both';
+      clearTimeout(vp._t);
+      vp._t = setTimeout(function() { vp.style.display = 'none'; }, 3000);
+    }
+
+    if (!rated) { showErr('A rating is required before submitting'); return; }
+
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    btn.style.opacity = '.7';
+
+    setTimeout(function() {
+      var card = document.getElementById('fcard');
+      card.style.transition = 'opacity .4s ease';
+      card.style.opacity = '0';
+      setTimeout(function() {
+        card.innerHTML = '<div class="cscr">'
+          + '<div class="ci">'
+          + '<div class="ciglow"></div>'
+          + '<span class="csp cspg"></span><span class="csp cspy"></span>'
+          + '<span class="csp cspg"></span><span class="csp cspy"></span>'
+          + '<span class="csp cspg"></span><span class="csp cspy"></span>'
+          + '<span class="csp cspg"></span><span class="csp cspy"></span>'
+          + '<div class="ciico"><svg width="34" height="34" viewBox="0 0 40 40" fill="none">'
+          + '<path class="citk" d="M10 21L17.5 28.5L30 13" stroke="white" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>'
+          + '</svg></div></div>'
+          + '<h2 class="ctit">Thank you for your <b>feedback.</b></h2>'
+          + '<p class="cbod">We carefully review every response and use it to improve our product and service.</p>'
+          + '<div class="cquo"><div class="cqrow">'
+          + '<span class="cqo">“</span>'
+          + '<span class="cqt">Your experience is our highest priority</span>'
+          + '<span class="cqc">”</span>'
+          + '</div><span class="cqul"></span></div>'
+          + '<div class="cbdg"><span class="cbtk">✓</span><b>Feedback</b>&nbsp;submitted</div>'
+          + '</div>';
+        card.style.opacity = '0';
+        card.style.borderRadius = '1.35rem';
+        requestAnimationFrame(function() {
+          requestAnimationFrame(function() {
+            card.style.transition = 'opacity .5s ease';
+            card.style.opacity = '1';
+          });
+        });
+      }, 420);
+    }, 1000);
+  });
+
+  // Dark theme toggle
+  var zdarkBtn = document.getElementById('zdark-btn');
+  var darkOn = false;
+  zdarkBtn.addEventListener('click', function() {
+    darkOn = !darkOn;
+    document.body.classList.toggle('dark-theme', darkOn);
+    zdarkBtn.classList.toggle('dark', darkOn);
+  });
+
+})();
+</script>
+</body>
+</html>
